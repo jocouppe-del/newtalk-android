@@ -1,24 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Nextcloud Talk - Android Client
+  ~ New Talk - Android Client
   ~
-  ~ SPDX-FileCopyrightText: 2017-2024 Nextcloud GmbH <https://nextcloud.com/trademarks/>
-  ~ SPDX-License-Identifier: LicenseRef-NextcloudTrademarks
+  ~ SPDX-FileCopyrightText: 2026 New Talk contributors
+  ~ SPDX-License-Identifier: AGPL-3.0-or-later
+  ~
+  ~ Icone de l'application : « NT » stylise, degrade orange/ambre sur fond sombre.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:scaleX="0.06428572"
-        android:scaleY="0.06428572">
-        <group
-            android:translateX="168"
-            android:translateY="168">
-            <path
-                android:fillColor="#ffffff"
-                android:fillType="nonZero"
-                android:pathData="M672,347C493.7,347 347,493.7 347,672C347,672 347,672 347,672C347,850.2 493.7,996.9 672,996.9C731.4,996.8 789.7,980.3 840.5,949.4C880.5,965.2 969.9,1012.3 991.2,992C1013.5,970.7 965.1,870.7 953.5,833.6C981.8,784.4 996.8,728.7 996.9,672C996.9,493.7 850.2,347 672,347L672,347ZM672,470.5C782.5,470.5 873.5,561.5 873.5,672C873.5,782.6 782.5,873.5 672,873.5C561.5,873.5 470.5,782.6 470.5,672C470.5,672 470.5,672 470.5,672C470.5,561.5 561.5,470.5 672,470.5L672,470.5Z" />
-        </group>
-    </group>
+
+    <!-- Fond : gris anthracite chaud -->
+    <path
+        android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="0"
+                android:endX="108"
+                android:endY="108">
+                <item android:offset="0" android:color="#FF2A211B" />
+                <item android:offset="1" android:color="#FF141010" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Lettre N : deux montants + diagonale -->
+    <path
+        android:pathData="M28,30 h8 v48 h-8 z"
+        android:fillColor="#FFFF8320" />
+    <path
+        android:pathData="M44,30 h9 l0,26 -9,0 z"
+        android:fillColor="#FFFF8320" />
+    <path
+        android:pathData="M44,30 L53,30 L44,30 z"
+        android:fillColor="#FFFF8320" />
+    <path
+        android:pathData="M44,56 L53,56 L53,78 L44,78 z"
+        android:fillColor="#FFFF8320" />
+
+    <!-- Lettre T : barre horizontale + montant -->
+    <path
+        android:pathData="M62,30 h34 v8 h-34 z"
+        android:fillColor="#FFFFA14A" />
+    <path
+        android:pathData="M75,38 h8 v40 h-8 z"
+        android:fillColor="#FFFFA14A" />
 </vector>
