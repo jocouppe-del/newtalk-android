@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.nextcloud.talk.BuildConfig
 import com.nextcloud.talk.R
+import com.nextcloud.talk.appearance.AgentColorsDialog
 import com.nextcloud.talk.settings.AppearanceUiState
 import com.nextcloud.talk.settings.LoggingStatus
 import com.nextcloud.talk.settings.SettingsUiState
@@ -46,6 +47,16 @@ internal fun AppearanceSection(state: AppearanceUiState, callbacks: SettingsScre
                 checked = state.showEcosystem,
                 onCheckedChange = callbacks.onShowEcosystemChange
             )
+        }
+        // New Talk : acces a l'ecran de personnalisation des couleurs par agent.
+        var showAgentColors by rememberSaveable { mutableStateOf(false) }
+        SettingsItem(
+            title = "Couleurs des agents",
+            summary = "Personnaliser la couleur de chaque agent qui parle",
+            onClick = { showAgentColors = true }
+        )
+        if (showAgentColors) {
+            AgentColorsDialog(onDismiss = { showAgentColors = false })
         }
     }
 }

@@ -90,3 +90,12 @@ class AppearancePreferences(private val context: Context) {
             preferencesDataStore(name = "newtalk_appearance")
     }
 }
+
+/**
+ * Agents connus de l'installation, proposes par defaut dans l'ecran de reglages.
+ * L'utilisateur peut en ajouter d'autres : la liste des couleurs personnalisees
+ * fait foi au moment du rendu.
+ */
+object DefaultAgents {
+    val all = listOf("thor", "jarvis", "architecte", "veilleur", "mozart", "prof", "chef-cuistot", "vocal")
+}
