@@ -94,6 +94,7 @@ import com.nextcloud.talk.R
 import com.nextcloud.talk.application.NextcloudTalkApplication
 import com.nextcloud.talk.chat.ChatActivity
 import com.nextcloud.talk.chat.data.model.ChatMessage
+import com.nextcloud.talk.chat.ui.model.AgentColors
 import com.nextcloud.talk.chat.ui.model.ChatMessageUi
 import com.nextcloud.talk.chat.ui.model.MessageReactionUi
 import com.nextcloud.talk.chat.ui.model.MessageStatusIcon
@@ -127,6 +128,8 @@ private val bubbleRadiusSmall = 2.dp
 private val quoteThumbnailSize = 40.dp
 private val quoteIconContainerRadius = 8.dp
 private val quoteIconSize = 24.dp
+
+private val agentAccentBarWidth = 4.dp
 
 private val reactionRadius = 50.dp
 private const val REACTION_COLOR_ANIMATION_MILLIS = 150
@@ -247,6 +250,10 @@ fun MessageScaffold(
         }
     }
 
+    val agentAccentColor = remember(uiMessage.actorType, uiMessage.actorId) {
+        AgentColors.forMessage(uiMessage.actorType, uiMessage.actorId)
+    }
+
     val showQuote = !uiMessage.isDeleted &&
         uiMessage.parentMessage?.let {
             it.id.toLong() != conversationThreadId
@@ -307,6 +314,7 @@ fun MessageScaffold(
                 maxBubbleWidth = messageBubbleMaxWidth,
                 shape = shape,
                 resolvedBubbleColor = resolvedBubbleColor,
+                agentAccentColor = agentAccentColor,
                 metadataLayoutMode = metadataLayoutMode,
                 captionText = captionText,
                 showInlineMetadata = showInlineMetadata,
@@ -418,6 +426,7 @@ private fun MessageBubbleWithReactions(
     maxBubbleWidth: Dp,
     shape: RoundedCornerShape,
     resolvedBubbleColor: Color,
+    agentAccentColor: Color?,
     metadataLayoutMode: MetadataLayoutMode,
     captionText: String?,
     showInlineMetadata: Boolean,
@@ -428,6 +437,30 @@ private fun MessageBubbleWithReactions(
     val bubbleModifier = Modifier
         .defaultMinSize(60.dp, 40.dp)
         .widthIn(60.dp, maxBubbleWidth)
+        .then(
+            if (agentAccentColor != null) {
+                Modifier.drawBehind {
+                    val barWidth = agentAccentBarWidth.toPx()
+                    val edge = bubbleRadiusBig.toPx()
+                    drawPath(
+                        Path().apply {
+                            addRoundRect(
+                                RoundRect(
+                                    rect = Rect(0f, 0f, barWidth, size.height),
+                                    topLeft = CornerRadius(edge),
+                                    topRight = CornerRadius.Zero,
+                                    bottomRight = CornerRadius.Zero,
+                                    bottomLeft = CornerRadius(edge)
+                                )
+                            )
+                        },
+                        agentAccentColor
+                    )
+                }
+            } else {
+                Modifier
+            }
+        )
 
     val hasReactionsOrThread = uiMessage.reactions.isNotEmpty() ||
         isFirstMessageOfThreadInNormalChat(uiMessage, conversationThreadId)
