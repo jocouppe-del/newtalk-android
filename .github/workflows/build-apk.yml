@@ -68,8 +68,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - name: Setup JDK 17
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -80,8 +80,14 @@ jobs:
           # L'APK est publie en artifact, pas besoin du cache distant Gradle
           cache-read-only: false
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      # L'image runner ubuntu-latest contient deja le SDK Android et sdkmanager :
+      # on accepte les licences et on installe les composants directement,
+      # sans android-actions/setup-android (qui installe le package 'tools' disparu).
+      - name: Show Android SDK location
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          which sdkmanager
 
       - name: Accept Android SDK licenses
         run: yes | sdkmanager --licenses > /dev/null
