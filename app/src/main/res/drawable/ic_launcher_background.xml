@@ -4,6 +4,9 @@
   ~
   ~ SPDX-FileCopyrightText: 2026 New Talk contributors
   ~ SPDX-License-Identifier: AGPL-3.0-or-later
+  ~
+  ~ Fond de l'icone adaptative : disque orange, degrade diagonal braise -> ambre.
+  ~ Le monogramme NT est dessine dans le premier plan, en anthracite.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
@@ -15,12 +18,13 @@
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:type="radial"
-                android:centerX="54"
-                android:centerY="40"
-                android:gradientRadius="80">
-                <item android:offset="0" android:color="#FF2E231C" />
-                <item android:offset="1" android:color="#FF120F0E" />
+                android:type="linear"
+                android:startX="0"
+                android:startY="0"
+                android:endX="108"
+                android:endY="108">
+                <item android:offset="0" android:color="#FFFF8320" />
+                <item android:offset="1" android:color="#FFFFA14A" />
             </gradient>
         </aapt:attr>
     </path>

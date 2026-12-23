@@ -5,7 +5,8 @@
   ~ SPDX-FileCopyrightText: 2026 New Talk contributors
   ~ SPDX-License-Identifier: AGPL-3.0-or-later
   ~
-  ~ Icone de l'application : « NT » stylise, degrade orange/ambre sur fond sombre.
+  ~ Icone : monogramme « NT » en style arrondi (bouts et coins tres ronds,
+  ~ type Poppins/Nunito), decoupe en anthracite sur un disque orange degrade.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
@@ -14,41 +15,38 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Fond : gris anthracite chaud -->
+    <!-- Fond : disque plein, degrade orange braise -> ambre -->
     <path
-        android:pathData="M0,0h108v108h-108z">
+        android:pathData="M54,6 A48,48 0 1,0 54,102 A48,48 0 1,0 54,6 Z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="linear"
-                android:startX="0"
-                android:startY="0"
-                android:endX="108"
-                android:endY="108">
-                <item android:offset="0" android:color="#FF2A211B" />
-                <item android:offset="1" android:color="#FF141010" />
+                android:startX="18"
+                android:startY="14"
+                android:endX="92"
+                android:endY="98">
+                <item android:offset="0" android:color="#FFFF8320" />
+                <item android:offset="1" android:color="#FFFFA14A" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Lettre N : deux montants + diagonale -->
+    <!-- Lettre N arrondie : montants et diagonale a bouts ronds -->
     <path
-        android:pathData="M28,30 h8 v48 h-8 z"
-        android:fillColor="#FFFF8320" />
+        android:pathData="M24,36 Q24,32 28,32 Q32,32 32,36 L32,74 Q32,78 28,78 Q24,78 24,74 Z"
+        android:fillColor="#FF16110F" />
     <path
-        android:pathData="M44,30 h9 l0,26 -9,0 z"
-        android:fillColor="#FFFF8320" />
+        android:pathData="M44,36 Q44,32 48,32 Q52,32 52,36 L52,74 Q52,78 48,78 Q44,78 44,74 Z"
+        android:fillColor="#FF16110F" />
     <path
-        android:pathData="M44,30 L53,30 L44,30 z"
-        android:fillColor="#FFFF8320" />
-    <path
-        android:pathData="M44,56 L53,56 L53,78 L44,78 z"
-        android:fillColor="#FFFF8320" />
+        android:pathData="M24,36 Q24,32 28,32 Q32,32 32,36 L52,70 Q54,74 50,77 Q46,80 44,76 L24,42 Z"
+        android:fillColor="#FF16110F" />
 
-    <!-- Lettre T : barre horizontale + montant -->
+    <!-- Lettre T arrondie : barre large + montant central -->
     <path
-        android:pathData="M62,30 h34 v8 h-34 z"
-        android:fillColor="#FFFFA14A" />
+        android:pathData="M58,36 Q58,32 62,32 L88,32 Q92,32 92,36 Q92,40 88,40 L62,40 Q58,40 58,36 Z"
+        android:fillColor="#FF16110F" />
     <path
-        android:pathData="M75,38 h8 v40 h-8 z"
-        android:fillColor="#FFFFA14A" />
+        android:pathData="M71,36 Q71,32 75,32 Q79,32 79,36 L79,74 Q79,78 75,78 Q71,78 71,74 Z"
+        android:fillColor="#FF16110F" />
 </vector>
