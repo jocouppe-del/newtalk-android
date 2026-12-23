@@ -49,6 +49,8 @@ import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import com.nextcloud.talk.appearance.AppearancePreferences
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -250,8 +252,15 @@ fun MessageScaffold(
         }
     }
 
-    val agentAccentColor = remember(uiMessage.actorType, uiMessage.actorId) {
-        AgentColors.forMessage(uiMessage.actorType, uiMessage.actorId)
+    // Couleurs personnalisées par l'utilisateur (stockées sur l'appareil).
+    // Elles priment sur les valeurs par défaut de AgentColors.
+    // `context` est déjà déclaré plus haut dans cette fonction.
+    val appearancePreferences = remember(context) { AppearancePreferences(context) }
+    val agentColorOverrides by appearancePreferences.agentColors()
+        .collectAsState(initial = emptyMap())
+
+    val agentAccentColor = remember(uiMessage.actorType, uiMessage.actorId, agentColorOverrides) {
+        AgentColors.forMessage(uiMessage.actorType, uiMessage.actorId, agentColorOverrides)
     }
 
     val showQuote = !uiMessage.isDeleted &&
