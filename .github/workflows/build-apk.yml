@@ -80,20 +80,28 @@ jobs:
           # L'APK est publie en artifact, pas besoin du cache distant Gradle
           cache-read-only: false
 
-      # L'image runner ubuntu-latest contient deja le SDK Android et sdkmanager :
-      # on accepte les licences et on installe les composants directement,
-      # sans android-actions/setup-android (qui installe le package 'tools' disparu).
-      - name: Show Android SDK location
+      # L'image runner ubuntu-latest fournit ANDROID_HOME et le SDK, mais sdkmanager
+      # n'est pas forcement dans le PATH : on l'y ajoute. Les composants requis
+      # (platform android-37.1, build-tools) sont ensuite installes explicitement.
+      - name: Setup Android SDK on PATH
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-          which sdkmanager
+          TOOLS_DIR="$ANDROID_HOME/cmdline-tools/latest/bin"
+          if [ ! -x "$TOOLS_DIR/sdkmanager" ]; then
+            TOOLS_DIR=$(dirname "$(find "$ANDROID_HOME" -type f -name sdkmanager | sort | tail -1)")
+          fi
+          echo "sdkmanager dir: $TOOLS_DIR"
+          echo "$TOOLS_DIR" >> "$GITHUB_PATH"
 
+      # GITHUB_PATH ne s'applique qu'aux etapes suivantes : on resout sdkmanager ici.
       - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses > /dev/null
+        run: |
+          SDKM=$(command -v sdkmanager || find "$ANDROID_HOME" -type f -name sdkmanager | sort | tail -1)
+          yes | "$SDKM" --licenses > /dev/null || true
 
       - name: Install platform and build-tools
-        run: sdkmanager "platform-tools" "platforms;android-37.1" "build-tools;37.0.0"
+        run: |
+          sdkmanager "platform-tools" "platforms;android-37.1" "build-tools;37.0.0"
+          sdkmanager --list_installed
 
       # --- A decommenter quand le keystore de release sera disponible (voir en-tete) ---
       # - name: Decode keystore
