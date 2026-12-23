@@ -1,0 +1,161 @@
+/*
+ * Nextcloud Talk - Android Client
+ *
+ * SPDX-FileCopyrightText: 2022 Álvaro Brey <alvaro@alvarobrey.com>
+ * SPDX-FileCopyrightText: 2022 Nextcloud GmbH
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+package com.nextcloud.talk.dagger.modules
+
+import androidx.activity.ComponentActivity
+import androidx.activity.viewModels
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import com.nextcloud.talk.account.viewmodels.BrowserLoginActivityViewModel
+import com.nextcloud.talk.activities.CallViewModel
+import com.nextcloud.talk.activities.DeepLinkRoutingViewModel
+import com.nextcloud.talk.attachmentpreview.FileAttachmentPreviewViewModel
+import com.nextcloud.talk.conversationinfo.viewmodel.ConversationInfoViewModel
+import com.nextcloud.talk.conversationinfoedit.viewmodel.ConversationInfoEditViewModel
+import com.nextcloud.talk.invitation.viewmodels.InvitationsViewModel
+import com.nextcloud.talk.location.viewmodels.LocationPickerViewModel
+import com.nextcloud.talk.logger.ui.LogsViewModel
+import com.nextcloud.talk.mediaviewer.viewmodels.MediaViewerViewModel
+import com.nextcloud.talk.polls.viewmodels.PollCreateViewModel
+import com.nextcloud.talk.polls.viewmodels.PollMainViewModel
+import com.nextcloud.talk.polls.viewmodels.PollResultsViewModel
+import com.nextcloud.talk.polls.viewmodels.PollVoteViewModel
+import com.nextcloud.talk.raisehand.viewmodel.RaiseHandViewModel
+import com.nextcloud.talk.shareditems.viewmodels.SharedItemsViewModel
+import com.nextcloud.talk.viewmodels.CallRecordingViewModel
+import dagger.Binds
+import dagger.MapKey
+import dagger.Module
+import dagger.multibindings.IntoMap
+import javax.inject.Inject
+import javax.inject.Provider
+import kotlin.reflect.KClass
+
+class ViewModelFactory @Inject constructor(
+    private val viewModels: MutableMap<Class<out ViewModel>, Provider<ViewModel>>
+) : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T = viewModels[modelClass]?.get() as T
+}
+
+class ViewModelFactoryWithParams<T : ViewModel>(private val modelClass: Class<T>, private val create: () -> T) :
+    ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        @Suppress("UNCHECKED_CAST")
+        return create() as T
+    }
+}
+
+/**
+ * Lazily creates a view model with [create] on first access, scoped to this activity like [viewModels]. For view
+ * models that take arguments, e.g. via assisted injection. Everything [create] uses must be set before that access.
+ */
+inline fun <reified VM : ViewModel> ComponentActivity.assistedViewModels(noinline create: () -> VM): Lazy<VM> =
+    viewModels { ViewModelFactoryWithParams(VM::class.java, create) }
+
+@Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY_GETTER, AnnotationTarget.PROPERTY_SETTER)
+@Retention(AnnotationRetention.RUNTIME)
+@MapKey
+internal annotation class ViewModelKey(val value: KClass<out ViewModel>)
+
+@Module
+@Suppress("TooManyFunctions")
+abstract class ViewModelModule {
+
+    @Binds
+    abstract fun bindViewModelFactory(factory: ViewModelFactory): ViewModelProvider.Factory
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(SharedItemsViewModel::class)
+    abstract fun sharedItemsViewModel(viewModel: SharedItemsViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(MediaViewerViewModel::class)
+    abstract fun mediaViewerViewModel(viewModel: MediaViewerViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(PollMainViewModel::class)
+    abstract fun pollViewModel(viewModel: PollMainViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(PollVoteViewModel::class)
+    abstract fun pollVoteViewModel(viewModel: PollVoteViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(PollResultsViewModel::class)
+    abstract fun pollResultsViewModel(viewModel: PollResultsViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(PollCreateViewModel::class)
+    abstract fun pollCreateViewModel(viewModel: PollCreateViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(CallRecordingViewModel::class)
+    abstract fun callRecordingViewModel(viewModel: CallRecordingViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(LocationPickerViewModel::class)
+    abstract fun locationPickerViewModel(viewModel: LocationPickerViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(RaiseHandViewModel::class)
+    abstract fun raiseHandViewModel(viewModel: RaiseHandViewModel): ViewModel
+
+    // @Binds
+    // @IntoMap
+    // @ViewModelKey(ChatViewModel::class)
+    // abstract fun chatViewModel(viewModel: ChatViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(ConversationInfoViewModel::class)
+    abstract fun conversationInfoViewModel(viewModel: ConversationInfoViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(ConversationInfoEditViewModel::class)
+    abstract fun conversationInfoEditViewModel(viewModel: ConversationInfoEditViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(InvitationsViewModel::class)
+    abstract fun invitationsViewModel(viewModel: InvitationsViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(LogsViewModel::class)
+    abstract fun logsViewModel(viewModel: LogsViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(BrowserLoginActivityViewModel::class)
+    abstract fun browserLoginActivityViewModel(viewModel: BrowserLoginActivityViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(CallViewModel::class)
+    abstract fun callViewModel(viewModel: CallViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(DeepLinkRoutingViewModel::class)
+    abstract fun deepLinkRoutingViewModel(viewModel: DeepLinkRoutingViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(FileAttachmentPreviewViewModel::class)
+    internal abstract fun fileAttachmentPreviewViewModel(viewModel: FileAttachmentPreviewViewModel): ViewModel
+}
