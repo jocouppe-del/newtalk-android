@@ -50,6 +50,7 @@ import com.nextcloud.android.common.core.utils.AccountNameUtils
 import com.nextcloud.android.common.core.utils.ecosystem.AccountReceiverCallback
 import com.nextcloud.android.common.core.utils.ecosystem.EcosystemManager
 import com.nextcloud.talk.R
+import com.nextcloud.talk.appearance.AppearanceDeepLinks
 import com.nextcloud.talk.account.BrowserLoginActivity
 import com.nextcloud.talk.account.ServerSelectionActivity
 import com.nextcloud.talk.activities.BaseActivity
@@ -288,6 +289,12 @@ class ConversationsListActivity : BaseActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // New Talk : deep link d'apparence a froid (app fermee) -> traite et termine proprement.
+        if (AppearanceDeepLinks.handle(this, intent)) {
+            super.onCreate(savedInstanceState)
+            finish()
+            return
+        }
         // before super.onCreate(), it switches from the launch theme to postSplashScreenTheme
         val splashScreen = installSplashScreen()
         // before BaseActivity reads the account
@@ -439,6 +446,11 @@ class ConversationsListActivity : BaseActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // New Talk : un deep link d'apparence est traite ici et n'a pas d'autre routage.
+        if (AppearanceDeepLinks.handle(this, intent)) {
+            setIntent(intentOfAccount(this, intent, currentUser.id))
+            return
+        }
         isDefaultAccountCheckDue = false
         removeExtrasOfApp(intent)
         val newUserId = intent.getLongExtra(KEY_INTERNAL_USER_ID, 0L)
