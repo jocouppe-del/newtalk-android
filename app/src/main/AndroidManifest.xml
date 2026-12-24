@@ -344,6 +344,15 @@
             android:theme="@style/AppTheme" />
 
         <activity
+            android:name=".applock.AppLockActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/AppTheme" />
+
+        <activity
+            android:name=".applock.PinSetupActivity"
+            android:theme="@style/AppTheme" />
+
+        <activity
             android:name=".threadsoverview.ThreadsOverviewActivity"
             android:theme="@style/AppTheme" />
 
