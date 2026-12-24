@@ -8,9 +8,14 @@ package com.nextcloud.talk.settings.ui
 
 import android.content.res.Configuration
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -18,13 +23,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.nextcloud.talk.BuildConfig
 import com.nextcloud.talk.R
 import com.nextcloud.talk.appearance.AgentColorsDialog
+import com.nextcloud.talk.appearance.WallpaperScreen
 import com.nextcloud.talk.settings.AppearanceUiState
 import com.nextcloud.talk.settings.LoggingStatus
 import com.nextcloud.talk.settings.SettingsUiState
@@ -57,6 +65,26 @@ internal fun AppearanceSection(state: AppearanceUiState, callbacks: SettingsScre
         )
         if (showAgentColors) {
             AgentColorsDialog(onDismiss = { showAgentColors = false })
+        }
+        // New Talk : choix du fond d'ecran, fourni ou choisi dans la galerie.
+        var showWallpaper by rememberSaveable { mutableStateOf(false) }
+        SettingsItem(
+            title = "Fond d'ecran",
+            summary = "Motif New Talk ou photo de votre galerie",
+            onClick = { showWallpaper = true }
+        )
+        if (showWallpaper) {
+            AlertDialog(
+                onDismissRequest = { showWallpaper = false },
+                confirmButton = {
+                    TextButton(onClick = { showWallpaper = false }) { Text("Fermer") }
+                },
+                text = {
+                    Box(Modifier.heightIn(max = 560.dp)) {
+                        WallpaperScreen()
+                    }
+                }
+            )
         }
     }
 }

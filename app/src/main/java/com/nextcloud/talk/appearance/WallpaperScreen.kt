@@ -29,11 +29,18 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,12 +62,33 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun WallpaperScreen(
-    onPickFromGallery: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val preferences = remember(context) { AppearancePreferences(context) }
     val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    var importing by remember { mutableStateOf(false) }
+
+    // Sélecteur système : l'image choisie est copiée dans les fichiers privés de l'app.
+    val pickImageLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            importing = true
+            scope.launch {
+                try {
+                    preferences.setWallpaperFromUri(uri)
+                } catch (e: Exception) {
+                    snackbarHostState.showSnackbar(
+                        "Impossible d'utiliser cette image : ${e.message ?: "format non pris en charge"}"
+                    )
+                } finally {
+                    importing = false
+                }
+            }
+        }
+    }
 
     val currentPath by preferences.wallpaperPath().collectAsState(initial = null)
     val currentBuiltIn = remember(currentPath) { BuiltInWallpaper.fromKey(currentPath) }
@@ -68,7 +96,8 @@ fun WallpaperScreen(
         currentPath?.takeIf { it.startsWith("/") }?.let { File(it) }?.takeIf { it.exists() }
     }
 
-    LazyColumn(modifier = modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Box(modifier.fillMaxSize()) {
+    LazyColumn(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text("Fond d'écran", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(4.dp))
@@ -101,9 +130,23 @@ fun WallpaperScreen(
         }
 
         item {
+            Text("Vos images", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "Choisissez n'importe quelle photo de votre galerie (JPEG, PNG, WebP, HEIC, AVIF ; 8 Mo max).",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onPickFromGallery) {
-                    Text("Choisir une image")
+                TextButton(
+                    enabled = !importing,
+                    onClick = {
+                        pickImageLauncher.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    }
+                ) {
+                    Text(if (importing) "Import en cours…" else "Choisir une image")
                 }
                 if (currentPath != null) {
                     TextButton(onClick = { scope.launch { preferences.clearWallpaper() } }) {
@@ -112,6 +155,11 @@ fun WallpaperScreen(
                 }
             }
         }
+    }
+    SnackbarHost(
+        hostState = snackbarHostState,
+        modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp)
+    )
     }
 }
 
